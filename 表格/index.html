@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>党员数据管理系统</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Microsoft YaHei', sans-serif;
+            background-color: #f5f5f5;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 30px;
+        }
+        
+        h1 {
+            color: #d32f2f;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+        }
+        
+        .section h2 {
+            color: #1976d2;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        select, input[type="file"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+        }
+        
+        button {
+            background-color: #1976d2;
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-right: 10px;
+        }
+        
+        button:hover {
+            background-color: #1565c0;
+        }
+        
+        .error {
+            color: #d32f2f;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #ffebee;
+            border-radius: 4px;
+        }
+        
+        .success {
+            color: #388e3c;
+            margin-top: 10px;
+            padding: 10px;
+            background-color: #e8f5e9;
+            border-radius: 4px;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .stat-card {
+            background: #f5f5f5;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #1976d2;
+        }
+        
+        .stat-label {
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .template-link {
+            color: #1976d2;
+            text-decoration: underline;
+            cursor: pointer;
+            margin-left: 10px;
+        }
+        
+        .file-upload-area {
+            border: 2px dashed #ddd;
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            margin: 10px 0;
+            transition: border-color 0.3s;
+        }
+        
+        .file-upload-area:hover {
+            border-color: #1976d2;
+        }
+        
+        .file-list {
+            margin-top: 15px;
+        }
+        
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px;
+            background: #f5f5f5;
+            margin: 5px 0;
+            border-radius: 4px;
+        }
+        
+        .remove-file {
+            color: #d32f2f;
+            cursor: pointer;
+            font-size: 20px;
+        }
+        
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        th, td {
+            padding: 10px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        th {
+            background-color: #f5f5f5;
+            font-weight: bold;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .comparison-result {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>党员数据管理系统</h1>
+        
+        <!-- 单位选择 -->
+        <div class="section">
+            <h2>1. 选择单位</h2>
+            <div class="form-group">
+                <label for="unitSelect">请选择单位：</label>
+                <select id="unitSelect">
+                    <option value="">请选择单位</option>
+                    <option value="燕子山矿">燕子山矿</option>
+                    <option value="马脊梁矿">马脊梁矿</option>
+                    <option value="云冈矿">云冈矿</option>
+                    <option value="四台矿">四台矿</option>
+                    <option value="忻州窑矿">忻州窑矿</option>
+                    <option value="晋华宫矿">晋华宫矿</option>
+                    <option value="王村矿">王村矿</option>
+                    <option value="同忻矿">同忻矿</option>
+                    <option value="塔山矿">塔山矿</option>
+                    <option value="麻家梁矿">麻家梁矿</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- 第一步：上传单机花名和全国花名 -->
+        <div class="section" id="step1">
+            <h2>2. 上传基础数据</h2>
+            <p>请先上传单机花名和全国花名进行比对</p>
+            
+            <div class="form-group">
+                <label>单机花名（党员列表导出数据模板）：</label>
+                <div class="file-upload-area" onclick="document.getElementById('singleFile').click()">
+                    <p>点击选择文件或拖拽文件到此处</p>
+                    <input type="file" id="singleFile" accept=".xls,.xlsx" style="display: none;">
+                </div>
+                <div id="singleFileList" class="file-list"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>全国花名（中共晋能控股煤业集团***矿委员会模板）：</label>
+                <div class="file-upload-area" onclick="document.getElementById('nationalFile').click()">
+                    <p>点击选择文件或拖拽文件到此处</p>
+                    <input type="file" id="nationalFile" accept=".xls,.xlsx" style="display: none;">
+                </div>
+                <div id="nationalFileList" class="file-list"></div>
+            </div>
+            
+            <button onclick="compareFiles()">开始比对</button>
+            <div id="comparisonResult"></div>
+        </div>
+
+        <!-- 第二步：上传明细数据 -->
+        <div class="section hidden" id="step2">
+            <h2>3. 上传明细数据</h2>
+            <p>基础数据比对无差异后，请上传以下明细数据：</p>
+            
+            <div class="form-group">
+                <label>1党员花名册 <span class="template-link" onclick="downloadTemplate('1党员花名册')">下载模板</span></label>
+                <div class="file-upload-area" onclick="document.getElementById('file1').click()">
+                    <p>点击选择文件或拖拽文件到此处</p>
+                    <input type="file" id="file1" accept=".xls,.xlsx" style="display: none;">
+                </div>
+                <div id="file1List" class="file-list"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>2党组织单位 <span class="template-link" onclick="downloadTemplate('2党组织单位')">下载模板</span></label>
+                <div class="file-upload-area" onclick="document.getElementById('file2').click()">
+                    <p>点击选择文件或拖拽文件到此处</p>
+                    <input type="file" id="file2" accept=".xls,.xlsx" style="display: none;">
+                </div>
+                <div id="file2List" class="file-list"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>4入党申请人名册 <span class="template-link" onclick="downloadTemplate('4入党申请人名册')">下载模板</span></label>
+                <div class="file-upload-area" onclick="document.getElementById('file4').click()">
+                    <p>点击选择文件或拖拽文件到此处</p>
+                    <input type="file" id="file4" accept=".xls,.xlsx" style="display: none;">
+                </div>
+                <div id="file4List" class="file-list"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>5发展党员名册 <span class="template-link" onclick="downloadTemplate('5发展党员名册')">下载模板</span></label>
+                <div class="file-upload-area" onclick="document.getElementById('file5').click()">
+                    <p>点击选择文件或拖拽文件到此处</p>
+                    <input type="file" id="file5" accept=".xls,.xlsx" style="display: none;">
+                </div>
+                <div id="file5List" class="file-list"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>6转入党员名册 <span class="template-link" onclick="downloadTemplate('6转入党员名册')">下载模板</span></label>
+                <div class="file-upload-area" onclick="document.getElementById('file6').click()">
+                    <p>点击选择文件或拖拽文件到此处</p>
+                    <input type="file" id="file6" accept=".xls,.xlsx" style="display: none;">
+                </div>
+                <div id="file6List" class="file-list"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>7转出党员名册 <span class="template-link" onclick="downloadTemplate('7转出党员名册')">下载模板</span></label>
+                <div class="file-upload-area" onclick="document.getElementById('file7').click()">
+                    <p>点击选择文件或拖拽文件到此处</p>
+                    <input type="file" id="file7" accept=".xls,.xlsx" style="display: none;">
+                </div>
+                <div id="file7List" class="file-list"></div>
+            </div>
+            
+            <div class="form-group">
+                <label>10死亡党员名册 <span class="template-link" onclick="downloadTemplate('10死亡党员名册')">下载模板</span></label>
+                <div class="file-upload-area" onclick="document.getElementById('file10').click()">
+                    <p>点击选择文件或拖拽文件到此处</p>
+                    <input type="file" id="file10" accept=".xls,.xlsx" style="display: none;">
+                </div>
+                <div id="file10List" class="file-list"></div>
+            </div>
+            
+            <button onclick="uploadDetails()">上传明细数据</button>
+            <button onclick="exportData()">导出汇总数据</button>
+        </div>
+
+        <!-- 实时统计 -->
+        <div class="section">
+            <h2>4. 实时统计</h2>
+            <div class="stats" id="statsContainer">
+                <div class="stat-card">
+                    <div class="stat-value" id="totalMembers">0</div>
+                    <div class="stat-label">党员总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalOrgs">0</div>
+                    <div class="stat-label">党组织总数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalApplicants">0</div>
+                    <div class="stat-label">入党申请人数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalDevelopments">0</div>
+                    <div class="stat-label">发展党员数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTransfersIn">0</div>
+                    <div class="stat-label">转入党员数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalTransfersOut">0</div>
+                    <div class="stat-label">转出党员数</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-value" id="totalDeaths">0</div>
+                    <div class="stat-label">死亡党员数</div>
+                </div>
+            </div>
+            
+            <div id="unitStats" style="margin-top: 20px;">
+                <h3>各单位数据</h3>
+                <table id="unitStatsTable">
+                    <thead>
+                        <tr>
+                            <th>单位名称</th>
+                            <th>党员数</th>
+                            <th>党组织数</th>
+                            <th>入党申请人数</th>
+                            <th>发展党员数</th>
+                            <th>转入党员数</th>
+                            <th>转出党员数</th>
+                            <th>死亡党员数</th>
+                        </tr>
+                    </thead>
+                    <tbody id="unitStatsBody">
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let db = null;
+        let selectedUnit = '';
+        let uploadedFiles = {
+            single: null,
+            national: null,
+            details: {}
+        };
+
+        // 初始化数据库
+        function initDB() {
+            const request = indexedDB.open('PartyMemberDB', 1);
+            
+            request.onerror = function(event) {
+                console.error('数据库打开错误');
+            };
+            
+            request.onsuccess = function(event) {
+                db = event.target.result;
+                loadStats();
+            };
+            
+            request.onupgradeneeded = function(event) {
+                const db = event.target.result;
+                
+                // 创建存储对象
+                if (!db.objectStoreNames.contains('members')) {
+                    const memberStore = db.createObjectStore('members', { keyPath: 'id', autoIncrement: true });
+                    memberStore.createIndex('unit', 'unit', { unique: false });
+                    memberStore.createIndex('idCard', 'idCard', { unique: false });
+                }
+                
+                if (!db.objectStoreNames.contains('organizations')) {
+                    const orgStore = db.createObjectStore('organizations', { keyPath: 'id', autoIncrement: true });
+                    orgStore.createIndex('unit', 'unit', { unique: false });
+                }
+                
+                if (!db.objectStoreNames.contains('applicants')) {
+                    const appStore = db.createObjectStore('applicants', { keyPath: 'id', autoIncrement: true });
+                    appStore.createIndex('unit', 'unit', { unique: false });
+                }
+                
+                if (!db.objectStoreNames.contains('developments')) {
+                    const devStore = db.createObjectStore('developments', { keyPath: 'id', autoIncrement: true });
+                    devStore.createIndex('unit', 'unit', { unique: false });
+                }
+                
+                if (!db.objectStoreNames.contains('transfers_in')) {
+                    const transInStore = db.createObjectStore('transfers_in', { keyPath: 'id', autoIncrement: true });
+                    transInStore.createIndex('unit', 'unit', { unique: false });
+                }
+                
+                if (!db.objectStoreNames.contains('transfers_out')) {
+                    const transOutStore = db.createObjectStore('transfers_out', { keyPath: 'id', autoIncrement: true });
+                    transOutStore.createIndex('unit', 'unit', { unique: false });
+                }
+                
+                if (!db.objectStoreNames.contains('deaths')) {
+                    const deathStore = db.createObjectStore('deaths', { keyPath: 'id', autoIncrement: true });
+                    deathStore.createIndex('unit', 'unit', { unique: false });
+                }
+            };
+        }
+
+        // 文件处理函数
+        function handleFileSelect(inputId, listId) {
+            const input = document.getElementById(inputId);
+            const list = document.getElementById(listId);
+            
+            input.onchange = function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    list.innerHTML = `
+                        <div class="file-item">
+                            <span>${file.name}</span>
+                            <span class="remove-file" onclick="removeFile('${inputId}', '${listId}')">×</span>
+                        </div>
+                    `;
+                    
+                    // 保存文件引用
+                    if (inputId === 'singleFile') {
+                        uploadedFiles.single = file;
+                    } else if (inputId === 'nationalFile') {
+                        uploadedFiles.national = file;
+                    } else {
+                        uploadedFiles.details[inputId] = file;
+                    }
+                }
+            };
+        }
+
+        function removeFile(inputId, listId) {
+            document.getElementById(inputId).value = '';
+            document.getElementById(listId).innerHTML = '';
+            
+            if (inputId === 'singleFile') {
+                uploadedFiles.single = null;
+            } else if (inputId === 'nationalFile') {
+                uploadedFiles.national = null;
+            } else {
+                delete uploadedFiles.details[inputId];
+            }
+        }
+
+        // 比对文件
+        async function compareFiles() {
+            const unit = document.getElementById('unitSelect').value;
+            if (!unit) {
+                alert('请先选择单位！');
+                return;
+            }
+            
+            if (!uploadedFiles.single || !uploadedFiles.national) {
+                alert('请上传单机花名和全国花名文件！');
+                return;
+            }
+            
+            selectedUnit = unit;
+            
+            try {
+                const singleData = await readExcelFile(uploadedFiles.single);
+                const nationalData = await readExcelFile(uploadedFiles.national, '1');
+                
+                // 检查模板格式
+                const singleValid = validateTemplate(singleData, 'single');
+                const nationalValid = validateTemplate(nationalData, 'national');
+                
+                if (!singleValid || !nationalValid) {
+                    document.getElementById('comparisonResult').innerHTML = `
+                        <div class="error">
+                            模板格式不正确，请检查文件格式！<br>
+                            ${!singleValid ? '单机花名格式错误<br>' : ''}
+                            ${!nationalValid ? '全国花名格式错误' : ''}
+                        </div>
+                    `;
+                    return;
+                }
+                
+                // 执行比对
+                const result = performComparison(singleData, nationalData);
+                displayComparisonResult(result);
+                
+                if (result.noDifferences) {
+                    document.getElementById('step2').classList.remove('hidden');
+                }
+                
+            } catch (error) {
+                document.getElementById('comparisonResult').innerHTML = `
+                    <div class="error">处理文件时出错：${error.message}</div>
+                `;
+            }
+        }
+
+        // 读取Excel文件
+        function readExcelFile(file, sheetName = null) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    try {
+                        const data = new Uint8Array(e.target.result);
+                        const workbook = XLSX.read(data, { type: 'array' });
+                        
+                        let sheetData;
+                        if (sheetName) {
+                            sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName]);
+                        } else {
+                            const firstSheetName = workbook.SheetNames[0];
+                            sheetData = XLSX.utils.sheet_to_json(workbook.Sheets[firstSheetName]);
+                        }
+                        
+                        resolve(sheetData);
+                    } catch (error) {
+                        reject(error);
+                    }
+                };
+                reader.onerror = reject;
+                reader.readAsArrayBuffer(file);
+            });
+        }
+
+        // 验证模板格式
+        function validateTemplate(data, type) {
+            if (!data || data.length === 0) return false;
+            
+            const columns = Object.keys(data[0]);
+            
+            if (type === 'single') {
+                const requiredColumns = ['姓名', '身份证号', '入党时间'];
+                return requiredColumns.every(col => columns.includes(col));
+            } else if (type === 'national') {
+                const requiredColumns = ['姓名', '身份证号码', '入党日期'];
+                return requiredColumns.every(col => columns.includes(col));
+            }
+            
+            return true;
+        }
+
+        // 执行比对
+        function performComparison(singleData, nationalData) {
+            const singleIds = singleData.map(row => row['身份证号']?.toString().toUpperCase());
+            const nationalIds = nationalData.map(row => row['身份证号码']?.toString().toUpperCase());
+            
+            const singleExtra = singleData.filter(row => 
+                !nationalIds.includes(row['身份证号']?.toString().toUpperCase())
+            );
+            
+            const nationalExtra = nationalData.filter(row => 
+                !singleIds.includes(row['身份证号码']?.toString().toUpperCase())
+            );
+            
+            return {
+                singleExtra: singleExtra.length,
+                nationalExtra: nationalExtra.length,
+                noDifferences: singleExtra.length === 0 && nationalExtra.length === 0,
+                details: {
+                    singleExtra,
+                    nationalExtra
+                }
+            };
+        }
+
+        // 显示比对结果
+        function displayComparisonResult(result) {
+            const container = document.getElementById('comparisonResult');
+            
+            if (result.noDifferences) {
+                container.innerHTML = `
+                    <div class="success">
+                        <h3>比对结果：无差异</h3>
+                        <p>单机花名和全国花名数据完全一致，可以继续上传明细数据。</p>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = `
+                    <div class="comparison-result">
+                        <h3>比对结果：发现差异</h3>
+                        <p>单机多：${result.singleExtra} 人</p>
+                        <p>单机少：${result.nationalExtra} 人</p>
+                        <p>请检查数据后再继续。</p>
+                    </div>
+                `;
+            }
+        }
+
+        // 上传明细数据
+        async function uploadDetails() {
+            if (!selectedUnit) {
+                alert('请先完成基础数据比对！');
+                return;
+            }
+            
+            const files = uploadedFiles.details;
+            if (Object.keys(files).length === 0) {
+                alert('请至少上传一个明细文件！');
+                return;
+            }
+            
+            try {
+                for (const [fileId, file] of Object.entries(files)) {
+                    const data = await readExcelFile(file);
+                    const fileType = fileId.replace('file', '');
+                    await saveDataToDB(fileType, data, selectedUnit);
+                }
+                
+                alert('数据上传成功！');
+                loadStats();
+                
+            } catch (error) {
+                alert(`上传失败：${error.message}`);
+            }
+        }
+
+        // 保存数据到数据库
+        function saveDataToDB(type, data, unit) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([getStoreName(type)], 'readwrite');
+                const store = transaction.objectStore(getStoreName(type));
+                
+                // 先删除该单位的旧数据
+                const index = store.index('unit');
+                const range = IDBKeyRange.only(unit);
+                const cursor = index.openCursor(range);
+                
+                cursor.onsuccess = function(event) {
+                    const cursor = event.target.result;
+                    if (cursor) {
+                        cursor.delete();
+                        cursor.continue();
+                    }
+                };
+                
+                transaction.oncomplete = function() {
+                    // 插入新数据
+                    const newTransaction = db.transaction([getStoreName(type)], 'readwrite');
+                    const newStore = newTransaction.objectStore(getStoreName(type));
+                    
+                    data.forEach(row => {
+                        row.unit = unit;
+                        newStore.add(row);
+                    });
+                    
+                    newTransaction.oncomplete = () => resolve();
+                    newTransaction.onerror = () => reject(newTransaction.error);
+                };
+                
+                transaction.onerror = () => reject(transaction.error);
+            });
+        }
+
+        // 获取存储名称
+        function getStoreName(type) {
+            const mapping = {
+                '1': 'members',
+                '2': 'organizations',
+                '4': 'applicants',
+                '5': 'developments',
+                '6': 'transfers_in',
+                '7': 'transfers_out',
+                '10': 'deaths'
+            };
+            return mapping[type] || 'members';
+        }
+
+        // 加载统计数据
+        function loadStats() {
+            if (!db) return;
+            
+            const stats = {
+                members: 0,
+                organizations: 0,
+                applicants: 0,
+                developments: 0,
+                transfers_in: 0,
+                transfers_out: 0,
+                deaths: 0
+            };
+            
+            const unitStats = {};
+            
+            Promise.all([
+                countRecords('members'),
+                countRecords('organizations'),
+                countRecords('applicants'),
+                countRecords('developments'),
+                countRecords('transfers_in'),
+                countRecords('transfers_out'),
+                countRecords('deaths')
+            ]).then(results => {
+                stats.members = results[0].total;
+                stats.organizations = results[1].total;
+                stats.applicants = results[2].total;
+                stats.developments = results[3].total;
+                stats.transfers_in = results[4].total;
+                stats.transfers_out = results[5].total;
+                stats.deaths = results[6].total;
+                
+                updateStatsDisplay(stats);
+                updateUnitStatsDisplay([results[0].byUnit, results[1].byUnit, results[2].byUnit, 
+                                      results[3].byUnit, results[4].byUnit, results[5].byUnit, results[6].byUnit]);
+            });
+        }
+
+        // 统计记录数
+        function countRecords(storeName) {
+            return new Promise((resolve) => {
+                const transaction = db.transaction([storeName], 'readonly');
+                const store = transaction.objectStore(storeName);
+                const index = store.index('unit');
+                
+                const counts = { total: 0, byUnit: {} };
+                
+                index.openCursor().onsuccess = function(event) {
+                    const cursor = event.target.result;
+                    if (cursor) {
+                        counts.total++;
+                        const unit = cursor.value.unit;
+                        counts.byUnit[unit] = (counts.byUnit[unit] || 0) + 1;
+                        cursor.continue();
+                    } else {
+                        resolve(counts);
+                    }
+                };
+            });
+        }
+
+        // 更新统计显示
+        function updateStatsDisplay(stats) {
+            document.getElementById('totalMembers').textContent = stats.members;
+            document.getElementById('totalOrgs').textContent = stats.organizations;
+            document.getElementById('totalApplicants').textContent = stats.applicants;
+            document.getElementById('totalDevelopments').textContent = stats.developments;
+            document.getElementById('totalTransfersIn').textContent = stats.transfers_in;
+            document.getElementById('totalTransfersOut').textContent = stats.transfers_out;
+            document.getElementById('totalDeaths').textContent = stats.deaths;
+        }
+
+        // 更新单位统计显示
+        function updateUnitStatsDisplay(unitData) {
+            const tbody = document.getElementById('unitStatsBody');
+            tbody.innerHTML = '';
+            
+            const allUnits = new Set();
+            unitData.forEach(data => {
+                Object.keys(data).forEach(unit => allUnits.add(unit));
+            });
+            
+            allUnits.forEach(unit => {
+                const row = tbody.insertRow();
+                row.insertCell(0).textContent = unit;
+                row.insertCell(1).textContent = unitData[0][unit] || 0;
+                row.insertCell(2).textContent = unitData[1][unit] || 0;
+                row.insertCell(3).textContent = unitData[2][unit] || 0;
+                row.insertCell(4).textContent = unitData[3][unit] || 0;
+                row.insertCell(5).textContent = unitData[4][unit] || 0;
+                row.insertCell(6).textContent = unitData[5][unit] || 0;
+                row.insertCell(7).textContent = unitData[6][unit] || 0;
+            });
+        }
+
+        // 导出数据
+        async function exportData() {
+            if (!db) {
+                alert('数据库未初始化！');
+                return;
+            }
+            
+            try {
+                const workbook = XLSX.utils.book_new();
+                
+                const stores = ['members', 'organizations', 'applicants', 'developments', 'transfers_in', 'transfers_out', 'deaths'];
+                const sheetNames = ['1党员花名册', '2党组织单位', '4入党申请人名册', '5发展党员名册', '6转入党员名册', '7转出党员名册', '10死亡党员名册'];
+                
+                for (let i = 0; i < stores.length; i++) {
+                    const data = await getAllData(stores[i]);
+                    if (data.length > 0) {
+                        const worksheet = XLSX.utils.json_to_sheet(data);
+                        XLSX.utils.book_append_sheet(workbook, worksheet, sheetNames[i]);
+                    }
+                }
+                
+                XLSX.writeFile(workbook, '党员数据汇总.xlsx');
+                
+            } catch (error) {
+                alert(`导出失败：${error.message}`);
+            }
+        }
+
+        // 获取所有数据
+        function getAllData(storeName) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction([storeName], 'readonly');
+                const store = transaction.objectStore(storeName);
+                const request = store.getAll();
+                
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // 下载模板
+        function downloadTemplate(type) {
+            const templates = {
+                '1党员花名册': [
+                    { '姓名': '示例', '性别': '男', '民族': '汉', '出生日期': '1990-01-01', '身份证号': '110101199001011234', '学历': '本科', '入党时间': '2020-01-01', '工作岗位': '工人' }
+                ],
+                '2党组织单位': [
+                    { '党组织名称': '示例党支部', '党组织类型': '党支部', '成立时间': '2020-01-01', '党员人数': '50' }
+                ],
+                '4入党申请人名册': [
+                    { '姓名': '示例', '性别': '男', '出生日期': '1990-01-01', '身份证号': '110101199001011234', '申请时间': '2023-01-01', '工作单位': '示例单位' }
+                ],
+                '5发展党员名册': [
+                    { '姓名': '示例', '性别': '男', '出生日期': '1990-01-01', '身份证号': '110101199001011234', '确定为积极分子时间': '2023-01-01', '确定为发展对象时间': '2023-06-01' }
+                ],
+                '6转入党员名册': [
+                    { '姓名': '示例', '性别': '男', '身份证号': '110101199001011234', '转入时间': '2023-01-01', '原党组织': '原单位党支部' }
+                ],
+                '7转出党员名册': [
+                    { '姓名': '示例', '性别': '男', '身份证号': '110101199001011234', '转出时间': '2023-01-01', '新党组织': '新单位党支部' }
+                ],
+                '10死亡党员名册': [
+                    { '姓名': '示例', '性别': '男', '身份证号': '110101199001011234', '死亡时间': '2023-01-01', '生前职务': '普通党员' }
+                ]
+            };
+            
+            const data = templates[type] || [];
+            const worksheet = XLSX.utils.json_to_sheet(data);
+            const workbook = XLSX.utils.book_new();
+            XLSX.utils.book_append_sheet(workbook, worksheet, type);
+            XLSX.writeFile(workbook, `${type}_模板.xlsx`);
+        }
+
+        // 初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            initDB();
+            
+            // 设置文件选择事件
+            handleFileSelect('singleFile', 'singleFileList');
+            handleFileSelect('nationalFile', 'nationalFileList');
+            handleFileSelect('file1', 'file1List');
+            handleFileSelect('file2', 'file2List');
+            handleFileSelect('file4', 'file4List');
+            handleFileSelect('file5', 'file5List');
+            handleFileSelect('file6', 'file6List');
+            handleFileSelect('file7', 'file7List');
+            handleFileSelect('file10', 'file10List');
+            
+            // 拖拽上传
+            setupDragAndDrop();
+        });
+
+        // 设置拖拽上传
+        function setupDragAndDrop() {
+            const uploadAreas = document.querySelectorAll('.file-upload-area');
+            
+            uploadAreas.forEach(area => {
+                area.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    area.style.borderColor = '#1976d2';
+                });
+                
+                area.addEventListener('dragleave', () => {
+                    area.style.borderColor = '#ddd';
+                });
+                
+                area.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    area.style.borderColor = '#ddd';
+                    
+                    const file = e.dataTransfer.files[0];
+                    if (file) {
+                        const input = area.querySelector('input[type="file"]');
+                        if (input) {
+                            input.files = e.dataTransfer.files;
+                            input.dispatchEvent(new Event('change'));
+                        }
+                    }
+                });
+            });
+        }
+    </script>
+    
+    <!-- 引入SheetJS库用于Excel处理 -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</body>
+</html>

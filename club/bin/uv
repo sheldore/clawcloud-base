@@ -1,0 +1,10 @@
+#!/bin/bash
+# UV 包管理器占位符
+# 实际的 uv 会在 entrypoint.sh 中安装
+
+if [ ! -f "$HOME/.cargo/bin/uv" ]; then
+    echo "正在安装 uv..."
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+fi
+
+exec "$HOME/.cargo/bin/uv" "$@"

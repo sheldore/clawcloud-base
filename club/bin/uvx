@@ -1,0 +1,9 @@
+#!/bin/bash
+# UVX 包执行器占位符
+
+if [ ! -f "$HOME/.cargo/bin/uvx" ]; then
+    echo "正在安装 uvx..."
+    curl -LsSf https://astral.sh/uv/install.sh | sh
+fi
+
+exec "$HOME/.cargo/bin/uvx" "$@"
