@@ -1,222 +1,129 @@
-# ClawCloud Multi-Apps Container
+# ClawCloud Base Image
 
-🌐 **A comprehensive multi-application container environment designed for ClawCloud platform**
+一个功能完整的 ClawCloud 基础 Docker 镜像，包含多种开发工具和服务。
 
-[![Docker](https://img.shields.io/badge/Docker-Ready-blue)](https://www.docker.com/)
-[![Python](https://img.shields.io/badge/Python-3.10+-green)](https://www.python.org/)
-[![License](https://img.shields.io/badge/License-MIT-yellow)](LICENSE)
+## 🚀 功能特性
 
-## 🎯 Overview
+### 核心服务
+- **DUFS** - 文件管理服务 (端口 5000)，支持密码保护
+- **WebSSH** - 网页终端 (端口 8888)
+- **SSH** - 传统 SSH 访问 (端口 22)
+- **Nginx** - 反向代理和静态文件服务 (端口 80)
 
-This project provides a complete multi-application container environment with modern Python tools and multiple useful applications, specifically optimized for ClawCloud deployment.
+### 示例应用
+- **Flask Demo** - Python Flask 示例应用 (端口 3001)
+- **FastAPI** - Python FastAPI 服务 (端口 3002)
+- **仪表板** - 服务状态监控页面
 
-## 🚀 Features
+### 开发工具
+- Python 3.10+ (pip, Flask, FastAPI, Uvicorn)
+- Node.js 18+ (npm, yarn, pnpm)
+- Go 1.21.5
+- Git, curl, wget, vim, nano
+- Supervisor 进程管理
 
-### Core Components
-- ✅ **Modern Python Environment** - Built-in `uv` and `uvx` package managers
-- ✅ **WebSSH Terminal** - Web-based SSH access (Port 8888)
-- ✅ **DUFS File Manager** - Web-based file upload/download (Port 5000)
-- ✅ **Supervisord Management** - Process management and monitoring
-- ✅ **Essential Tools** - vim, ping, ifconfig, and more
+## 🔐 安全配置
 
-### Applications
-- 🏛️ **Party Management System** (Port 3000) - Complete member management
-- 📊 **Application Dashboard** (Port 9000) - Unified management interface
-- 🌐 **WebSSH Terminal** (Port 8888) - Secure web terminal
-- 📁 **File Management** (Port 5000) - Upload/download interface
+### 默认认证信息
+- **用户名**: `club`
+- **密码**: `123456`
 
-## 📦 Quick Start
+### 服务认证
+- **WebSSH**: 需要用户名/密码登录
+- **DUFS**: 需要用户名/密码访问文件管理
+- **SSH**: 支持密码和密钥认证
+- **Sudo**: 需要密码验证
 
-### Option 1: Docker Deployment
+## 📦 使用方法
+
+### 直接运行
 ```bash
-# Clone the repository
-git clone https://github.com/sheldore/clawcloud-multi-apps.git
-cd clawcloud-multi-apps
-
-# Build and run
-chmod +x deploy-multi-apps.sh
-./deploy-multi-apps.sh
+docker run -d \
+  --name clawcloud \
+  -p 80:80 \
+  -p 5000:5000 \
+  -p 8888:8888 \
+  -p 2222:22 \
+  ghcr.io/sheldore/clawcloud-base:latest
 ```
 
-### Option 2: ClawCloud Deployment
-```bash
-# In ClawCloud WebSSH terminal
-git clone https://github.com/sheldore/clawcloud-multi-apps.git
-cd clawcloud-multi-apps
+### 在 ClawCloud 平台部署
+1. 使用镜像: `ghcr.io/sheldore/clawcloud-base:latest`
+2. 端口配置: `80, 5000, 8888, 22`
+3. 挂载目录: `/root`
+4. 启用网络访问: `Enable Internet Access`
 
-# Deploy to ClawCloud
-chmod +x clawcloud-deploy.sh
-./clawcloud-deploy.sh
-```
+## 🌐 访问服务
 
-## 🌐 Access URLs
+部署后可通过以下方式访问：
 
-After deployment, access your applications at:
+- **主页**: `https://your-domain/`
+- **Demo 应用**: `https://your-domain/demo/`
+- **API 服务**: `https://your-domain/api/`
+- **仪表板**: `https://your-domain/dashboard/`
+- **文件管理**: `https://your-domain:5000` (需要登录)
+- **WebSSH**: `https://your-domain:8888` (需要登录)
 
-| Application | Port | URL |
-|-------------|------|-----|
-| 📊 Management Dashboard | 9000 | `http://your-host:9000` |
-| 🏛️ Party Management | 3000 | `http://your-host:3000` |
-| 🌐 WebSSH Terminal | 8888 | `http://your-host:8888` |
-| 📁 File Manager | 5000 | `http://your-host:5000` |
-
-## 📁 Project Structure
-
-```
-clawcloud-multi-apps/
-├── 📄 Dockerfile                 # Container build configuration
-├── 📄 docker-compose.yml         # Docker Compose setup
-├── 📄 deploy-multi-apps.sh       # Quick deployment script
-├── 📄 clawcloud-deploy.sh        # ClawCloud specific deployment
-├── 📁 club/                      # Application files
-│   ├── 📁 bin/                   # Binary tools (uv, uvx)
-│   ├── 📁 configs/               # Configuration files
-│   └── 📄 entrypoint.sh          # Container entry point
-├── 📄 README.md                  # This file
-└── 📄 .gitignore                 # Git ignore rules
-```
-
-## 🔧 Configuration
-
-### Default Credentials
-- **User**: `club`
-- **Password**: `123456`
-- **DUFS Auth**: `admin:admin123`
-
-### Port Configuration
-The container exposes the following ports:
-- `3000` - Party Management System
-- `5000` - DUFS File Manager
-- `8888` - WebSSH Terminal
-- `9000` - Application Dashboard
-
-### Data Persistence
-- Application data: `/root/data/`
-- Logs: `/root/logs/`
-- Configuration: `/root/supervisord/`
-
-## 🛠️ Development
-
-### Adding New Applications
-
-1. Create your application in `/root/apps/`
-2. Add supervisord configuration:
-```ini
-[program:your-app]
-command=python3 /root/apps/your-app.py
-directory=/root/apps
-autostart=true
-autorestart=true
-stderr_logfile=/root/logs/your-app.err.log
-stdout_logfile=/root/logs/your-app.out.log
-user=root
-```
-
-3. Restart supervisord:
-```bash
-supervisorctl reread
-supervisorctl update
-```
-
-### Building Custom Image
+## 🛠️ 构建镜像
 
 ```bash
-# Build with custom tag
-docker build -t your-registry/clawcloud-multi-apps:latest .
+# 构建镜像
+docker build -f Dockerfile.minimal -t clawcloud-base:latest .
 
-# Push to registry
-docker push your-registry/clawcloud-multi-apps:latest
+# 运行测试
+docker run -d --name test -p 80:80 -p 5000:5000 -p 8888:8888 -p 2222:22 clawcloud-base:latest
+
+# 查看日志
+docker logs test
 ```
 
-## 🌐 ClawCloud Deployment Guide
+## 📁 项目结构
 
-### Step 1: Prepare Environment
-1. Create new ClawCloud application
-2. Configure port mappings: `3000, 5000, 8888, 9000`
-3. Mount `/root` directory for data persistence
-4. Enable internet access
+```
+├── Dockerfile.minimal          # Docker 构建文件
+├── configs/                    # 配置文件目录
+│   ├── supervisord-minimal.conf   # Supervisor 配置
+│   ├── nginx.conf                  # Nginx 配置
+│   ├── index.html                  # 主页
+│   ├── dashboard.html              # 仪表板页面
+│   ├── demo-app.py                 # Flask 示例应用
+│   └── api-main.py                 # FastAPI 服务
+└── README.md                   # 项目说明
+```
 
-### Step 2: Deploy Application
+## 🔧 自定义配置
+
+### 修改密码
+部署后可通过 WebSSH 或 SSH 连接修改密码：
 ```bash
-# In ClawCloud WebSSH
-git clone https://github.com/sheldore/clawcloud-multi-apps.git
-cd clawcloud-multi-apps
-./clawcloud-deploy.sh
+# 修改用户密码
+sudo passwd club
+
+# 修改 DUFS 认证（需要重启服务）
+sudo supervisorctl stop dufs
+# 编辑配置文件修改认证信息
+sudo supervisorctl start dufs
 ```
 
-### Step 3: Access Applications
-Use your ClawCloud public URLs:
-- `https://your-app.clawcloudrun.com:9000` - Dashboard
-- `https://your-app.clawcloudrun.com:3000` - Party Management
-- `https://your-app.clawcloudrun.com:8888` - WebSSH
-- `https://your-app.clawcloudrun.com:5000` - File Manager
-
-## 📊 Monitoring
-
-### Check Service Status
+### 添加应用
+将你的应用文件放在 `/root/apps/` 目录下，并通过 Supervisor 管理：
 ```bash
-supervisorctl status
+# 添加新的 Supervisor 配置
+sudo nano /etc/supervisor/conf.d/myapp.conf
+sudo supervisorctl reread
+sudo supervisorctl update
 ```
 
-### View Logs
-```bash
-# All logs
-tail -f /root/logs/*.log
+## 📋 版本历史
 
-# Specific service
-tail -f /root/logs/party-system.out.log
-```
+- **v3.5-secure**: 修复 DUFS 认证格式，所有服务正常运行
+- **v3.4-secure**: 添加密码保护和安全配置
+- **v3.0**: 基础功能版本
 
-### Restart Services
-```bash
-# Restart specific service
-supervisorctl restart party-system
+## 🤝 贡献
 
-# Restart all services
-supervisorctl restart all
-```
+欢迎提交 Issue 和 Pull Request 来改进这个项目！
 
-## 🔒 Security
+## 📄 许可证
 
-### Change Default Passwords
-```bash
-# Change user password
-passwd club
-
-# Update DUFS authentication
-# Edit /root/supervisord/supervisord.conf
-# Modify the dufs command line
-```
-
-### Firewall Configuration
-Configure your firewall to only allow necessary ports and implement proper access controls.
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🆘 Support
-
-- 📧 **Issues**: [GitHub Issues](https://github.com/sheldore/clawcloud-multi-apps/issues)
-- 📖 **Documentation**: [Wiki](https://github.com/sheldore/clawcloud-multi-apps/wiki)
-- 💬 **Discussions**: [GitHub Discussions](https://github.com/sheldore/clawcloud-multi-apps/discussions)
-
-## 🙏 Acknowledgments
-
-- [ClawCloud](https://clawcloud.com) - Cloud platform
-- [uv](https://github.com/astral-sh/uv) - Modern Python package manager
-- [WebSSH](https://github.com/huashengdun/webssh) - Web-based SSH client
-- [DUFS](https://github.com/sigoden/dufs) - File server
-- [Supervisord](http://supervisord.org/) - Process control system
-
----
-
-⭐ **Star this repository if you find it helpful!**
+MIT License

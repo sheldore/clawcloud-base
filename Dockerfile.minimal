@@ -1,0 +1,124 @@
+# ClawCloud 完整开发环境镜像
+FROM ubuntu:22.04
+
+# 设置环境变量
+ENV DEBIAN_FRONTEND=noninteractive
+ENV PATH="/usr/local/go/bin:/root/.local/bin:$PATH"
+ENV NODE_OPTIONS="--max-old-space-size=4096"
+
+# 安装基础软件包和开发依赖
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    # 基础工具
+    curl wget git vim nano unzip zip tree htop \
+    # 系统服务
+    supervisor openssh-server nginx \
+    # Python 环境
+    python3 python3-pip python3-venv python3-dev \
+    # Node.js 环境 (安装最新 LTS)
+    nodejs npm \
+    # 编译工具
+    build-essential gcc g++ make \
+    # 网络工具
+    net-tools iputils-ping netcat-openbsd \
+    # SSL 和加密
+    ca-certificates openssl libssl-dev \
+    # 数据库客户端
+    sqlite3 \
+    # 其他常用工具
+    jq tmux screen sudo \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# 创建用户并配置 sudo 权限
+RUN useradd -m -s /bin/bash club && \
+    echo "club:123456" | chpasswd && \
+    usermod -aG sudo club && \
+    echo "club ALL=(ALL:ALL) ALL" >> /etc/sudoers
+
+# 安装 DUFS
+RUN curl -L "https://github.com/sigoden/dufs/releases/download/v0.42.0/dufs-v0.42.0-x86_64-unknown-linux-musl.tar.gz" -o dufs.tar.gz \
+    && tar -xzf dufs.tar.gz \
+    && mv dufs /usr/local/bin/ \
+    && chmod +x /usr/local/bin/dufs \
+    && rm dufs.tar.gz
+
+# 安装 Python 包管理器和常用库
+RUN pip3 install --no-cache-dir --upgrade pip setuptools wheel && \
+    pip3 install --no-cache-dir \
+    # Web 框架
+    webssh flask fastapi uvicorn django \
+    # 数据处理
+    requests pandas numpy \
+    # 开发工具
+    jupyter notebook jupyterlab \
+    # 其他常用库
+    python-dotenv pyyaml \
+    && curl -LsSf https://astral.sh/uv/install.sh | sh
+
+# 安装 Node.js 包管理器和常用工具
+RUN npm install -g \
+    # 包管理器
+    yarn pnpm \
+    # 开发工具
+    nodemon pm2 \
+    # 构建工具
+    webpack webpack-cli vite \
+    # 框架 CLI
+    @vue/cli create-react-app \
+    # 其他工具
+    typescript ts-node eslint prettier
+
+# 安装 Go 语言 (轻量版本)
+RUN wget https://go.dev/dl/go1.21.5.linux-amd64.tar.gz && \
+    tar -C /usr/local -xzf go1.21.5.linux-amd64.tar.gz && \
+    rm go1.21.5.linux-amd64.tar.gz
+
+# 预留其他语言安装 (可通过终端后续安装)
+# Rust: curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
+# Java: apt install openjdk-11-jdk
+
+# 创建目录和配置服务
+RUN mkdir -p /root/logs /root/apps /root/data /var/run/sshd /var/www/html && \
+    ssh-keygen -A && \
+    echo 'PermitRootLogin yes' >> /etc/ssh/sshd_config && \
+    echo 'PasswordAuthentication yes' >> /etc/ssh/sshd_config
+
+# 复制配置文件
+COPY configs/supervisord-minimal.conf /etc/supervisor/conf.d/supervisord.conf
+COPY configs/nginx.conf /etc/nginx/sites-available/default
+COPY configs/index.html /var/www/html/index.html
+
+# 将示例应用文件放在系统目录（不会被挂载覆盖）
+RUN mkdir -p /opt/clawcloud-apps/demo /opt/clawcloud-apps/api /opt/clawcloud-apps/dashboard
+
+# 复制示例应用文件到系统目录
+COPY configs/demo-app.py /opt/clawcloud-apps/demo/app.py
+COPY configs/api-main.py /opt/clawcloud-apps/api/main.py
+COPY configs/dashboard.html /opt/clawcloud-apps/dashboard/index.html
+
+# 创建应用启动脚本
+RUN echo '#!/bin/bash' > /root/start-apps.sh && \
+    echo 'echo "🚀 启动示例应用..."' >> /root/start-apps.sh && \
+    echo 'mkdir -p /root/apps/demo /root/apps/api /root/apps/dashboard' >> /root/start-apps.sh && \
+    echo 'cp -n /opt/clawcloud-apps/demo/* /root/apps/demo/ 2>/dev/null || true' >> /root/start-apps.sh && \
+    echo 'cp -n /opt/clawcloud-apps/api/* /root/apps/api/ 2>/dev/null || true' >> /root/start-apps.sh && \
+    echo 'cp -n /opt/clawcloud-apps/dashboard/* /root/apps/dashboard/ 2>/dev/null || true' >> /root/start-apps.sh && \
+    echo 'cd /root/apps/demo && nohup python3 app.py > /root/logs/demo.log 2>&1 &' >> /root/start-apps.sh && \
+    echo 'echo "✅ Flask Demo 应用已启动 (端口 3001)"' >> /root/start-apps.sh && \
+    echo 'cd /root/apps/api && nohup uvicorn main:app --host 0.0.0.0 --port 3002 > /root/logs/api.log 2>&1 &' >> /root/start-apps.sh && \
+    echo 'echo "✅ FastAPI 应用已启动 (端口 3002)"' >> /root/start-apps.sh && \
+    echo 'echo "🎉 所有示例应用启动完成！"' >> /root/start-apps.sh && \
+    chmod +x /root/start-apps.sh
+
+# 测试依赖
+RUN python3 -c "import flask, fastapi; print('✅ 应用依赖检查通过')" && \
+    dufs --help > /dev/null && echo "✅ DUFS 可用"
+
+# 工作目录
+WORKDIR /root
+
+# 暴露端口
+EXPOSE 80 5000 8888 22 3001 3002
+
+# 直接启动 supervisord
+CMD ["/usr/bin/supervisord", "-c", "/etc/supervisor/conf.d/supervisord.conf"]
